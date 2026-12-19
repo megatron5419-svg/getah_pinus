@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px system-ui, sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>Produksi Getah Pinus KPH Malang 2027</title>
+<meta name="claude:search" content="Aplikasi pencatatan produksi getah pinus KPH Malang tahun 2027. Dibagi per BKPH: Dampit, Kepanjen, Pujon, Ngantang, Singosari dan Tumpang. Isi tanggal, nomor perni, volume TPG, mutu dan volume PGT, lalu selisih volume dan selisih 1% dihitung otomatis. Tampilan tabel dengan total, tema terang dan gelap. Mirip buku catatan angkutan getah atau rekap susut getah pinus.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: kepala halaman, form input satu baris di atas, tabel rekap lebar di bawah dengan baris total. */
+:root {
+  --bg: #f3f5f1;
+  --surface: #ffffff;
+  --fg: #1c2a22;
+  --muted: #5d6e63;
+  --line: #d9dfd6;
+  --pine: #1f5a3d;
+  --pine-fg: #ffffff;
+  --resin: #b9741a;
+  --resin-soft: #f6e8d0;
+  --good: #1f7a4d;
+  --good-soft: #dcefe3;
+  --warn: #a8480f;
+  --warn-soft: #f9e1d2;
+  --head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121a15;
+    --surface: #1a251e;
+    --fg: #e6ece6;
+    --muted: #9caea3;
+    --line: #2e3d34;
+    --pine: #5bb98a;
+    --pine-fg: #0f1a13;
+    --resin: #e3a458;
+    --resin-soft: #3a2c15;
+    --good: #6cd09a;
+    --good-soft: #1d3a2b;
+    --warn: #f0a070;
+    --warn-soft: #402415;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121a15;
+  --surface: #1a251e;
+  --fg: #e6ece6;
+  --muted: #9caea3;
+  --line: #2e3d34;
+  --pine: #5bb98a;
+  --pine-fg: #0f1a13;
+  --resin: #e3a458;
+  --resin-soft: #3a2c15;
+  --good: #6cd09a;
+  --good-soft: #1d3a2b;
+  --warn: #f0a070;
+  --warn-soft: #402415;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--head); font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
+.badge { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--resin); font-weight: 600; }
+
+nav { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+nav a { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+nav a span { font-size: 12px; background: var(--resin-soft); color: var(--resin); border-radius: 99px; padding: 0 7px; font-variant-numeric: tabular-nums; }
+nav a[aria-current] { color: var(--fg); border-bottom-color: var(--resin); font-weight: 600; }
+nav a:focus-visible { outline: 2px solid var(--resin); outline-offset: -2px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+input, select {
+  font: inherit; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; min-width: 0;
+}
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--resin); outline-offset: 2px; }
+.calc { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; padding-top: 4px; }
+.calc div { background: var(--resin-soft); border-radius: 8px; padding: 10px 12px; }
+.calc small { display: block; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.calc strong { font-family: var(--head); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 10px 18px;
+  border: 1px solid var(--pine); background: var(--pine); color: var(--pine-fg);
+}
+button.ghost { background: transparent; color: var(--fg); border-color: var(--line); font-weight: 500; }
+button.small { padding: 5px 10px; font-size: 13px; }
+.msg { color: var(--warn); font-size: 14px; }
+
+.tablehead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.msg.ok { color: var(--good); }
+.lyup { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: end; }
+h3 { font-family: var(--head); font-size: 1rem; margin: 18px 0 8px; }
+table.pv { min-width: 0; }
+table.pv1 th:nth-child(n+2), table.pv1 td:nth-child(n+2) { text-align: right; }
+table.pv2 th:nth-child(n+3), table.pv2 td:nth-child(n+3) { text-align: right; }
+table.pv th:last-child, table.pv td:last-child { font-weight: 600; }
+.rphpick { display: flex; align-items: center; gap: 8px; }
+.lyfilt { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 4px 0 8px; }
+.rphpick select { width: auto; padding: 6px 10px; }
+h2 { font-family: var(--head); font-size: 1.15rem; margin: 0; }
+table.tt.rk th:nth-child(2), table.tt.rk td:nth-child(2) { text-align: left; }
+table.rk.rk td:nth-child(1), table.rk th:nth-child(1) { text-align: center; width: 1%; }
+table.tt.rk#rk-t2 th:nth-child(3), table.tt.rk#rk-t2 td:nth-child(3) { text-align: left; }
+.bar { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; margin-left: 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--pine); }
+/* Cetak Peringkat: A4 landscape, satu lebar halaman, warna hijau/oranye tetap, tabel RPH mulai di halaman baru */
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  :root:root:root {
+    --bg: #ffffff; --surface: #ffffff; --fg: #000000; --muted: #444444; --line: #bbbbbb;
+    --good: #1f7a4d; --good-soft: #dcefe3; --warn: #a8480f; --warn-soft: #f9e1d2;
+    color-scheme: light;
+  }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html:root { padding: 0 !important; }
+  body { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; }
+  header, #tabs, .noprint { display: none !important; }
+  .wrap { max-width: none !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
+  .panel { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+  .scroll { overflow: visible !important; }
+  #rk-panel .tablehead { margin-bottom: 6px; }
+  #rk-title { font-size: 16px; margin: 0; }
+  #rk-panel h3 { font-size: 13px; margin: 10px 0 6px; break-after: avoid; page-break-after: avoid; }
+  #rk-h2 { break-before: page; page-break-before: always; margin-top: 0 !important; }
+  table { width: 100% !important; min-width: 0 !important; table-layout: auto; font-size: 10.5px; }
+  th, td { padding: 3px 6px !important; line-height: 1.25; color: #000 !important; white-space: normal; overflow-wrap: anywhere; }
+  th { color: #333 !important; font-size: 9.5px; letter-spacing: 0.02em; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  .pill { white-space: nowrap; padding: 0 6px; line-height: 1.35; }
+  .pill.ok { background: var(--good-soft) !important; color: var(--good) !important; }
+  .pill.bad { background: var(--warn-soft) !important; color: var(--warn) !important; }
+  #rk-info { font-size: 10px; margin-top: 8px; color: #444 !important; }
+}
+.cloud { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#cloud-st { background: var(--line); color: var(--fg); }
+.sub2 { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.target { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.target h3 { margin: 0 0 10px; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tgrid .field { min-width: 0; }
+.tcap { margin: 6px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+table.tt { min-width: 0; }
+table.tt th:nth-child(n+2), table.tt td:nth-child(n+2) { text-align: right; }
+details.filters { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+details.filters summary { cursor: pointer; font-weight: 600; }
+details.filters summary span { color: var(--resin); }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; padding-top: 12px; align-items: end; }
+.fgrid input, .fgrid select { padding: 8px 10px; }
+.range { display: flex; gap: 6px; }
+#f-info { margin: 10px 0 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 780px; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4), th:nth-child(6), td:nth-child(6) { text-align: left; }
+table thead th { text-align: center !important; vertical-align: middle; }
+th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+table.tot { min-width: 560px; }
+table.tot th:nth-child(n+2), table.tot td:nth-child(n+2) { text-align: right; }
+tfoot td { font-weight: 600; border-bottom: 0; border-top: 2px solid var(--line); }
+td.act { text-align: right; width: 1%; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.pill.ok { background: var(--good-soft); color: var(--good); }
+.pill.bad { background: var(--warn-soft); color: var(--warn); }
+.tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; margin-left: 6px; }
+.note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.empty { padding: 28px 0; text-align: center; color: var(--muted); }
+@media (max-width: 480px) { .panel { padding: 14px; } }
+@media (prefers-reduced-motion: no-preference) { button { transition: opacity .15s; } button:hover { opacity: .88; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="badge">Rekap sadapan</div>
+      <h1>Produksi Getah Pinus KPH Malang 2027</h1>
+      <p class="sub">Catat getah dari TPG, bandingkan dengan timbangan di PGT, dan lihat selisihnya terhadap toleransi susut 1%.</p>
+    </div>
+    <div class="cloud noprint"><span class="pill" id="cloud-st">Mode lokal</span><button class="ghost small" id="cloud-btn" type="button">Masuk ke Supabase</button></div>
+  </header>
+
+  <section class="panel noprint" id="login-panel" aria-label="Masuk ke Supabase" hidden>
+    <form id="login-f" class="tgrid" autocomplete="on">
+      <div class="field"><label for="lg-email">Email</label><input id="lg-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lg-pass">Kata sandi</label><input id="lg-pass" type="password" autocomplete="current-password" required></div>
+      <div class="actions"><button type="submit" id="lg-go">Masuk</button><button type="button" class="ghost" id="lg-cancel">Batal</button><span class="msg" id="lg-msg" role="status"></span></div>
+    </form>
+    <p class="note">Akun dibuat di Supabase (Authentication, Users). Setelah masuk, catatan produksi, data tahun lalu, dan target tersimpan di Supabase dan bisa dibuka dari perangkat lain.</p>
+  </section>
+
+  <nav id="tabs" aria-label="Pilih BKPH"></nav>
+
+  <section class="panel" id="input-panel" aria-label="Input data">
+    <form id="f" autocomplete="off">
+      <div class="field"><label for="tgl">Tanggal</label><input id="tgl" type="date" required></div>
+      <div class="field" id="rph-field" hidden><label for="rph">RPH</label><select id="rph"></select></div>
+      <div class="field"><label for="perni">Nomor Perni</label><input id="perni" type="text" placeholder="mis. PRN-0142" required></div>
+      <div class="field"><label for="tpg">Volume TPG (kg)</label><input id="tpg" type="number" step="1" min="0" inputmode="numeric" required></div>
+      <div class="field"><label for="mutu">Mutu</label>
+        <select id="mutu"><option>Mutu I</option><option>Mutu II</option><option>Premium</option><option>Super Premium</option></select></div>
+      <div class="field"><label for="pgt">Volume PGT (kg)</label><input id="pgt" type="number" step="1" min="0" inputmode="numeric" required></div>
+      <div class="calc" aria-live="polite">
+        <div><small>Periode</small><strong id="pv-per">–</strong></div>
+        <div><small>Selisih Volume (TPG − PGT)</small><strong id="pv-sel">–</strong></div>
+        <div><small>Selisih 1% Seharusnya (PGT + 1%)</small><strong id="pv-std">–</strong></div>
+        <div><small>Selisih 1% (TPG − seharusnya)</small><strong id="pv-sel1">–</strong></div>
+        <div><small>Kurang / Lebih agar 1%</small><strong id="pv-kl">–</strong></div>
+      </div>
+      <div class="actions">
+        <button type="submit">Simpan data</button>
+        <span class="msg" id="msg" role="status"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" id="rekap-panel" aria-label="Rekap">
+    <div class="tablehead">
+      <h2 id="h-rek">Rekap produksi</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="rphpick" id="rphpick" hidden><label for="f-rph">RPH</label><select id="f-rph"></select></div>
+        <button class="ghost small" id="copy" type="button">Salin untuk Excel</button>
+        <button class="ghost small" id="clear-ex" type="button" hidden>Hapus semua data contoh</button>
+      </div>
+    </div>
+    <div id="target" class="target"></div>
+    <details class="filters" open>
+      <summary>Filter pencarian<span id="f-count"></span></summary>
+      <div class="fgrid">
+        <div class="field"><label for="f-th">Tahun</label><select id="f-th"></select></div>
+        <div class="field"><label for="f-dari">Periode dari</label><select id="f-dari"><option value="">Awal tahun</option></select></div>
+        <div class="field"><label for="f-sampai">Periode sampai</label><select id="f-sampai"><option value="">Akhir tahun</option></select></div>
+        <div class="field"><label for="f-kl">Kurang / Lebih</label>
+          <select id="f-kl"><option value="">Semua</option><option value="kurang">Kurang</option><option value="lebih">Lebih</option><option value="pas">Pas</option></select></div>
+        <div class="field"><button class="ghost small" id="f-reset" type="button">Reset filter</button></div>
+      </div>
+    </details>
+    <div class="scroll">
+      <table id="tbl">
+        <thead id="thead"><tr>
+          <th>Tanggal</th><th>Nomor Perni</th><th>Volume TPG</th><th>Mutu</th><th>Volume PGT</th><th>Selisih Volume</th><th>Selisih 1%</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+    <p class="note" id="f-info"></p>
+    <p class="note">Semua volume dalam kg. Selisih 1% Seharusnya adalah Volume PGT ditambah 1%, dan Selisih 1% adalah Volume TPG dikurangi angka itu. Jika Selisih 1% positif maka Kurang, jika negatif maka Lebih. Data tersimpan di browser ini.</p>
+  </section>
+
+  <section class="panel" id="ly-panel" aria-label="Data tahun lalu" hidden>
+    <div class="tablehead">
+      <h2 id="ly-title">Data tahun lalu</h2>
+      <button class="ghost small" id="ly-clear" type="button" hidden>Hapus data tahun lalu</button>
+    </div>
+    <div class="lyup">
+      <div class="field"><label for="ly-file">Berkas data (.csv atau .xlsx)</label><input id="ly-file" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls"></div>
+    </div>
+    <p class="msg" id="ly-msg" role="status"></p>
+    <p class="note">Berkas boleh berisi semua BKPH dan semua tahun. Angka di kolom berjudul periode (I Jan, II Jan, I Feb, dan seterusnya sampai II Des; ditampilkan dengan nama bulan lengkap) dibaca sebagai Volume TPG. Tahun dibaca dari kolom Tahun, judul kolom periode (misalnya I Jan 2025), baris yang hanya berisi tahun, atau nama lembar Excel. Baris tanpa tahun yang bisa dibaca dilewati. Kolom Volume TPG, Volume PGT, dan kolom lain diabaikan, dan baris Total atau Jumlah dilewati. Unggahan baru ditambahkan ke data yang sudah ada. Isian dengan BKPH, RPH, tahun, dan periode yang sama diperbarui, dan sisanya tidak berubah. Pakai tombol Hapus data bila ingin mulai dari awal.</p>
+    <p class="empty" id="ly-empty">Belum ada data tahun lalu. Pilih berkas di atas untuk mengunggah.</p>
+    <div class="lyfilt" id="ly-view-field" hidden><div class="rphpick"><label for="ly-view">Tahun</label><select id="ly-view"></select></div><div class="rphpick"><label for="ly-fb">BKPH</label><select id="ly-fb"></select></div><div class="rphpick"><label for="ly-fr">RPH</label><select id="ly-fr"></select></div><div class="rphpick"><label for="ly-pd">Periode dari</label><select id="ly-pd"></select></div><div class="rphpick"><label for="ly-ps">Sampai</label><select id="ly-ps"></select></div></div>
+    <h3 id="ly-sum-title" hidden>Volume TPG per BKPH</h3>
+    <div class="scroll">
+      <table class="pv pv1" id="ly-sum" hidden>
+        <thead id="ly-sum-head"></thead>
+        <tbody id="ly-sum-rows"></tbody>
+        <tfoot id="ly-sum-foot"></tfoot>
+      </table>
+    </div>
+    <h3 id="ly-det-title" hidden>Rincian per RPH</h3>
+    <div class="scroll">
+      <table class="pv pv2" id="ly-det" hidden>
+        <thead id="ly-det-head"></thead>
+        <tbody id="ly-det-rows"></tbody>
+        <tfoot id="ly-det-foot"></tfoot>
+      </table>
+    </div>
+    <p class="note" id="ly-info"></p>
+  </section>
+
+  <section class="panel" id="cmp-panel" aria-label="Perbandingan" hidden>
+    <div class="tablehead"><h2 id="cmp-title">Perbandingan produksi</h2></div>
+    <div class="lyfilt">
+      <div class="rphpick"><label for="cmp-mode">Jenis</label><select id="cmp-mode"><option value="yoy">YoY (tahun ke tahun)</option><option value="mom">MoM (bulan ke bulan)</option></select></div>
+      <div class="rphpick"><label for="cmp-th" id="cmp-l1">Tahun</label><select id="cmp-th"></select></div>
+      <div class="rphpick" id="cmp-f2"><label for="cmp-th2">Bandingkan dengan tahun</label><select id="cmp-th2"></select></div>
+      <div class="rphpick"><label for="cmp-b">BKPH</label><select id="cmp-b"></select></div>
+    </div>
+    <p class="empty" id="cmp-empty" hidden>Belum ada data untuk dibandingkan. Isi data produksi di menu BKPH atau unggah data di menu Tahun Lalu.</p>
+    <div class="scroll">
+      <table class="tt" id="cmp-tbl">
+        <thead id="cmp-head"></thead>
+        <tbody id="cmp-rows"></tbody>
+        <tfoot id="cmp-foot"></tfoot>
+      </table>
+    </div>
+    <p class="note" id="cmp-info"></p>
+  </section>
+
+  <section class="panel" id="rk-panel" aria-label="Peringkat" hidden>
+    <div class="tablehead"><h2 id="rk-title">Peringkat BKPH dan RPH</h2><span class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><button class="small" id="rk-print" type="button">Cetak</button><button class="ghost small" id="rk-copy" type="button">Salin peringkat untuk Excel</button></span></div>
+    <div class="lyfilt noprint">
+      <div class="rphpick"><label for="rk-th">Tahun</label><select id="rk-th"></select></div>
+      <div class="rphpick"><label for="rk-th2">Bandingkan YoY dengan tahun</label><select id="rk-th2"></select></div>
+      <div class="rphpick"><label for="rk-pd">Periode dari</label><select id="rk-pd"></select></div>
+      <div class="rphpick"><label for="rk-ps">Sampai</label><select id="rk-ps"></select></div>
+      <div class="rphpick"><label for="rk-by">Peringkat berdasarkan</label><select id="rk-by"><option value="v">Volume TPG</option><option value="p">Prosentase terhadap RKAP</option><option value="y">YoY</option><option value="k">RKAP</option></select></div>
+      <div class="rphpick"><label for="rk-ord">Urutan</label><select id="rk-ord"><option value="desc">Tertinggi ke terendah</option><option value="asc">Terendah ke tertinggi</option></select></div>
+    </div>
+    <p class="empty" id="rk-empty" hidden>Belum ada data untuk diperingkat. Isi data produksi di menu BKPH atau unggah data di menu Tahun Lalu.</p>
+    <h3 id="rk-h1">Peringkat BKPH</h3>
+    <div class="scroll"><table class="tt rk" id="rk-t1"><thead id="rk-hd1"></thead><tbody id="rk-b1"></tbody><tfoot id="rk-f1"></tfoot></table></div>
+    <h3 id="rk-h2">Peringkat RPH</h3>
+    <div class="scroll"><table class="tt rk" id="rk-t2"><thead id="rk-hd2"></thead><tbody id="rk-b2"></tbody><tfoot id="rk-f2"></tfoot></table></div>
+    <p class="note noprint" id="rk-note">Tombol Cetak membuka dialog cetak dengan tata letak A4 landscape; menu, pilihan, dan tombol otomatis disembunyikan. Di sebagian tampilan (misalnya saat halaman dibuka di dalam aplikasi) dialog tidak muncul. Jika begitu, tekan Ctrl+P atau Cmd+P, atau salin peringkat ke Excel.</p>
+    <p class="note" id="rk-info"></p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function () {
+  var KEY = "getah-pinus-v2";
+  var BKPH = ["Dampit", "Kepanjen", "Pujon", "Ngantang", "Singosari", "Tumpang"];
+  var RPH = {
+    Dampit: ["Bambang Selatan", "Bambang Utara", "Dampit"],
+    Kepanjen: ["Gendogo", "Selorejo", "Wagir"],
+    Pujon: ["Oro oro Ombo", "Pujon Selatan", "Pujon Utara", "Kedungrejo", "Punten"],
+    Ngantang: ["Kasembon", "Ngantang", "Sekar"],
+    Singosari: ["Jatiarjo", "Junggo", "Karangan", "Sumberawan"],
+    Tumpang: ["Ngadas", "Poncokusumo", "Slamparejo", "Sukopuro", "Tumpang"]
+  };
+  var cur = BKPH[0];
+  function fillRph() {
+    var list = RPH[cur], sel = document.getElementById("rph"), prev = sel.value;
+    document.getElementById("rph-field").hidden = !list;
+    if (!list) { sel.innerHTML = ""; return; }
+    sel.innerHTML = list.map(function (x) { return "<option>" + x + "</option>"; }).join("");
+    if (list.indexOf(prev) >= 0) sel.value = prev;
+  }
+  var HEAD = "<tr><th>Tanggal</th><th>Periode</th><th>RPH</th><th>Nomor Perni</th><th>Volume TPG</th><th>Mutu</th><th>Volume PGT</th><th>Selisih Volume</th><th>Selisih 1% Seharusnya</th><th>Selisih 1%</th><th>Kurang / Lebih</th><th></th></tr>";
+  /* ---- Data tahun lalu: berkas berisi semua BKPH dan semua tahun; angka di kolom periode (I Jan, II Jan, ...) adalah Volume TPG ---- */
+  var LYKEY = "getah-pinus-lalu-v1";
+  var ly = [];
+  function lyLoad() {
+    try {
+      var raw = localStorage.getItem(LYKEY);
+      if (!raw) return;
+      var a = JSON.parse(raw);
+      if (!Array.isArray(a)) return;
+      ly = a.map(function (r) {
+        r.rph = rphNorm(r.bkph, r.rph);
+        if (r.tahun) { r.tpg = Math.round(+r.tpg || 0); r.rtt = Math.round(+r.rtt || 0); r.rkap = Math.round(+r.rkap || 0); return r; }
+        var t = r.tgl || "";
+        return { bkph: r.bkph, rph: rphNorm(r.bkph, r.rph), tahun: +t.slice(0, 4), bulan: +t.slice(5, 7), per: +t.slice(8, 10) <= 15 ? 1 : 2, tpg: Math.round(+r.tpg || 0) };
+      }).filter(function (r) { return r.tahun && (r.bulan || r.rtt || r.rkap) && BKPH.indexOf(r.bkph) >= 0 && !!r.rph; });
+    } catch (e) {}
+  }
+  function lySave() {
+    if (cloud) return true;
+    try { localStorage.setItem(LYKEY, JSON.stringify(ly)); return true; } catch (e) { return false; }
+  }
+  function lyMsg(text, ok) {
+    var m = document.getElementById("ly-msg");
+    m.textContent = text;
+    m.className = "msg" + (ok ? " ok" : "");
+  }
+  function lyNorm(x) { return String(x).toLowerCase().replace(/[^a-z]/g, ""); }
+  function lyEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function parseCsv(text) {
+    text = text.replace(/^﻿/, "");
+    var first = text.split(/\r?\n/)[0] || "";
+    var d = [["\t", first.split("\t").length], [";", first.split(";").length], [",", first.split(",").length]].sort(function (a, b) { return b[1] - a[1]; })[0][0];
+    var out = [], row = [], cell = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === d) { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); out.push(row); row = []; cell = ""; }
+      else if (ch !== "\r") cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); out.push(row); }
+    return out;
+  }
+  function readXlsx(buf) {
+    if (typeof XLSX === "undefined") throw new Error("Pembaca Excel belum termuat. Simpan berkas sebagai CSV lalu unggah lagi.");
+    var wb = XLSX.read(buf, { type: "array" });
+    return wb.SheetNames.map(function (n) {
+      return { name: n, table: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" }) };
+    });
+  }
+  function lyMonthName(t) {
+    if (t.length < 3) return 0;
+    if (t.slice(0, 2) === "ag") return 8;
+    if (t.slice(0, 3) === "nop") return 11;
+    if (t.slice(0, 3) === "peb") return 2;
+    if (t.slice(0, 3) === "dec") return 12;
+    if (t.slice(0, 3) === "may") return 5;
+    if (t.slice(0, 3) === "aug") return 8;
+    if (t.slice(0, 3) === "oct") return 10;
+    for (var i = 0; i < 12; i++) if (BULAN[i].toLowerCase().slice(0, 3) === t.slice(0, 3)) return i + 1;
+    return 0;
+  }
+  function lyPeriode(v) {
+    var out = { p: 0, m: 0, y: 0 };
+    String(v).toLowerCase().split(/[^a-z0-9]+/).forEach(function (t) {
+      if (!t) return;
+      if (/^(19|20)\d\d$/.test(t)) { out.y = +t; return; }
+      if (!out.p && (t === "ii" || t === "2")) { out.p = 2; return; }
+      if (!out.p && (t === "i" || t === "1")) { out.p = 1; return; }
+      if (!out.m) { var m = lyMonthName(t); if (m) out.m = m; }
+    });
+    return out;
+  }
+  function lyYear(v) { var m = /(19|20)\d\d/.exec(String(v)); return m ? +m[0] : 0; }
+  function lyNum(v) {
+    if (typeof v === "number") return v;
+    var s = String(v).trim().replace(/\s/g, "");
+    if (s === "") return NaN;
+    var lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
+    if (lc >= 0 && ld >= 0) s = lc > ld ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    else if (lc >= 0) s = s.replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    return /^-?\d+(\.\d+)?$/.test(s) ? Math.round(parseFloat(s)) : NaN;
+  }
+  /* Nama RPH diseragamkan: spasi berlebih dibuang dan huruf besar/kecil disamakan dengan daftar RPH, agar satu RPH tidak muncul dua kali */
+  function rphNorm(bkph, rph) {
+    var t = String(rph == null ? "" : rph).replace(/\s+/g, " ").trim(), list = RPH[bkph] || [];
+    /* dicocokkan tanpa memperhatikan huruf besar/kecil, spasi, tanda hubung, titik: "Oro-oro Ombo" = "Oro oro Ombo" */
+    function k(x) { return String(x).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+    var l = k(t);
+    for (var i = 0; i < list.length; i++) if (k(list[i]) === l) return list[i];
+    return t;
+  }
+  /* nama KPH atau nama BKPH yang tercatat sebagai RPH (baris subtotal) bukan RPH sungguhan */
+  function lyBadRph(bkph, rph) {
+    var t = String(rph).trim().toLowerCase();
+    if (/^kph\s*malang$/.test(t)) return true;
+    for (var i = 0; i < BKPH.length; i++) {
+      if (BKPH[i].toLowerCase() === t) return (RPH[bkph] || []).map(function (x) { return x.toLowerCase(); }).indexOf(t) < 0;
+    }
+    return false;
+  }
+  function lyIsBkphName(x) { return !!lyBkph(x); }
+  function lyBkph(v) {
+    var s = String(v).trim().toLowerCase().replace(/^bkph\s*/, "");
+    for (var i = 0; i < BKPH.length; i++) if (BKPH[i].toLowerCase() === s) return BKPH[i];
+    return null;
+  }
+  /* Membaca satu tabel. Hasil ditambahkan ke acc. Mengembalikan false bila tabel tidak punya kolom periode. */
+  function lyParseSheet(table, sheetName, fixed, yIn, acc) {
+    var hi = -1, pcols = [], hdr = null, ds = 0;
+    function scan(cells) {
+      var pc = [];
+      cells.forEach(function (c, j) {
+        var pv = lyPeriode(c);
+        if (pv.p && pv.m) pc.push({ j: j, p: pv.p, m: pv.m, y: pv.y });
+      });
+      return pc;
+    }
+    for (var i = 0; i < Math.min(table.length, 12) && hi < 0; i++) {
+      var pc = scan(table[i]);
+      if (pc.length) { hi = i; pcols = pc; hdr = table[i]; ds = i + 1; break; }
+      if (i + 1 < table.length) {
+        /* judul dua baris: baris atas bulan (sel gabungan), baris bawah I / II */
+        var up = [], keep = "";
+        table[i].forEach(function (c, j) {
+          if (String(c).trim() !== "") keep = String(c);
+          up[j] = keep;
+        });
+        var lo = table[i + 1], both = [];
+        for (var j = 0; j < Math.max(up.length, lo.length); j++) {
+          var l = lo[j] === undefined ? "" : String(lo[j]).trim();
+          both[j] = l !== "" && up[j] !== undefined && up[j] !== "" && /^(i|ii|1|2)$/i.test(l) ? String(up[j]) + " " + l : (l !== "" ? l : (table[i][j] === undefined ? "" : table[i][j]));
+        }
+        pc = scan(both);
+        if (pc.length) { hi = i; pcols = pc; hdr = both; ds = i + 2; break; }
+      }
+    }
+    if (hi < 0) return false;
+    var h = hdr.map(lyNorm);
+    function col(keys) { for (var j = 0; j < h.length; j++) for (var k = 0; k < keys.length; k++) if (h[j].indexOf(keys[k]) >= 0) return j; return -1; }
+    var ci = { thn: col(["tahun"]), bkph: col(["bkph"]), rph: col(["rph"]), rtt: col(["rtt"]), rkap: col(["rkap"]) };
+    acc.hasT = acc.hasT || ci.rtt >= 0 || ci.rkap >= 0;
+    if (!acc.hd) acc.hd = hdr.filter(function (c) { return String(c).trim() !== ""; }).slice(0, 12).map(String);
+    if (ci.bkph < 0 && !fixed) throw new Error("Berkas tidak punya kolom BKPH" + (sheetName ? " (lembar " + sheetName + ")" : "") + ". Tambahkan kolom BKPH lalu unggah lagi.");
+    var sy = lyYear(sheetName || ""), lastB = null, lastY = 0;
+    for (var r = ds; r < table.length; r++) {
+      var row = table[r];
+      var ne = row.filter(function (c) { return String(c).trim() !== ""; });
+      if (!ne.length) continue;
+      if (ne.length === 1 && /^(tahun\s*)?(19|20)\d\d$/i.test(String(ne[0]).trim())) { lastY = lyYear(ne[0]); continue; }
+      if (row.some(function (c) { return typeof c === "string" && /^\s*(total|jumlah)\b/i.test(c); })) continue;
+      var b;
+      if (fixed) b = fixed;
+      else {
+        var bc = String(row[ci.bkph]).trim();
+        if (bc) lastB = lyBkph(bc);
+        b = lastB;
+      }
+      if (!b) { acc.skip.bkph++; continue; }
+      if (ci.thn >= 0) { var yc = lyYear(row[ci.thn]); if (yc) lastY = yc; }
+      var rph = ci.rph >= 0 ? String(row[ci.rph]).trim() : "";
+      if (lyBadRph(b, rph)) rph = "";
+      rph = rphNorm(b, rph);
+      if (ci.rph >= 0 && !rph) { acc.skip.rph++; continue; }
+      function tn(v) { return typeof v === "number" ? v : lyNum(String(v).replace(/[^0-9.,\-]/g, "")); }
+      var rt = ci.rtt >= 0 ? tn(row[ci.rtt]) : NaN, rk = ci.rkap >= 0 ? tn(row[ci.rkap]) : NaN;
+      if ((rt > 0 || rk > 0) && (pcols[0].y || lastY || sy || yIn)) {
+        acc.out.push({ bkph: b, rph: rph, tahun: pcols[0].y || lastY || sy || yIn, bulan: 0, per: 0, tpg: 0, rtt: rt > 0 ? rt : 0, rkap: rk > 0 ? rk : 0 });
+        acc.tg++;
+      }
+      pcols.forEach(function (pc) {
+        var v = row[pc.j];
+        if (v === "" || v === null || v === undefined || /^[\s\-–—]*$/.test(String(v))) return;
+        var n = lyNum(v);
+        if (isNaN(n)) { acc.skip.num++; return; }
+        if (n === 0) return;
+        var tahun = pc.y || lastY || sy || yIn;
+        if (!tahun) { acc.skip.thn++; return; }
+        acc.out.push({ bkph: b, rph: rph, tahun: tahun, bulan: pc.m, per: pc.p, tpg: n });
+        acc.sum += n;
+      });
+    }
+    return true;
+  }
+  function lyKey(r) { return r.bulan ? ["d", r.bkph, r.rph || "", r.tahun, r.bulan, r.per].join("|") : ["t", r.bkph, r.rph || "", r.tahun].join("|"); }
+  /* Isian yang kuncinya sama dalam satu unggahan dijumlahkan */
+  function lyAgg(list) {
+    var map = {}, out = [];
+    list.forEach(function (r) {
+      var k = lyKey(r);
+      if (!map[k]) { map[k] = Object.assign({}, r); out.push(map[k]); }
+      else { map[k].tpg += r.tpg || 0; if (r.rtt) map[k].rtt = (map[k].rtt || 0) + r.rtt; if (r.rkap) map[k].rkap = (map[k].rkap || 0) + r.rkap; }
+    });
+    return out;
+  }
+  /* Data baru ditambahkan; isian dengan BKPH, RPH, tahun, dan periode yang sama diperbarui, sisanya tetap */
+  function lyMerge(old, add) {
+    var idx = {}, out = old.slice();
+    out.forEach(function (r, i) { idx[lyKey(r)] = i; });
+    add.forEach(function (r) {
+      var k = lyKey(r);
+      if (k in idx) out[idx[k]] = r; else { idx[k] = out.length; out.push(r); }
+    });
+    return out;
+  }
+  function lyImport(sheets, fname) {
+    var fixed = "";
+    var yIn = 2026;
+    var acc = { out: [], sum: 0, tg: 0, skip: { bkph: 0, num: 0, thn: 0, rph: 0 } }, used = 0;
+    sheets.forEach(function (sh) { if (lyParseSheet(sh.table, sh.name, fixed, yIn, acc)) used++; });
+    if (!used) {
+      var seen = [];
+      for (var q = 0; q < sheets.length && !seen.length; q++) {
+        for (var w = 0; w < Math.min(sheets[q].table.length, 8) && !seen.length; w++) {
+          seen = sheets[q].table[w].filter(function (c) { return String(c).trim() !== ""; }).slice(0, 8).map(String);
+        }
+      }
+      throw new Error("Kolom periode tidak ditemukan. Judul kolom harus seperti I Jan, II Jan, I Feb, dan seterusnya." + (seen.length ? " Judul yang terbaca: " + seen.join(" | ") + "." : " Berkas tampak kosong."));
+    }
+    if (acc.out.length === acc.tg) throw new Error("Tidak ada angka yang bisa dibaca. Periksa judul kolom periode, nama BKPH, dan tahun.");
+    var added = lyAgg(acc.out);
+    ly = lyMerge(ly, added);
+    var saved = lySave();
+    sbSyncLy(added);
+    var sk = [];
+    if (acc.skip.bkph) sk.push("baris dengan BKPH tidak dikenali: " + acc.skip.bkph);
+    if (acc.skip.rph) sk.push("baris dengan RPH kosong: " + acc.skip.rph);
+    if (acc.skip.num) sk.push("angka tidak valid: " + acc.skip.num);
+    if (acc.skip.thn) sk.push("tahun tidak terbaca: " + acc.skip.thn);
+    lyMsg("Terbaca " + (acc.out.length - acc.tg) + " isian Volume TPG" + (acc.tg ? " dan " + acc.tg + " baris target RTT/RKAP" : "") + " dari " + fname + (sheets.length > 1 ? " (" + used + " lembar dipakai)" : "") + ", jumlah " + nf.format(r2(acc.sum)) + " kg." + (sk.length ? " Dilewati (" + sk.join(", ") + ")." : "") + (acc.tg ? "" : acc.hasT ? " Kolom RTT/RKAP ditemukan tetapi isinya kosong atau bukan angka." : " Kolom RTT atau RKAP tidak ditemukan. Judul yang terbaca: " + (acc.hd || []).join(" | ") + ".") + (saved ? "" : " Data tidak bisa disimpan di browser karena terlalu besar, jadi akan hilang saat halaman ditutup."), saved);
+  }
+  function renderLY() {
+    var g = function (id) { return document.getElementById(id); };
+    var ys = {};
+    ly.forEach(function (r) { ys[r.tahun] = 1; });
+    var years = Object.keys(ys).map(Number).sort(function (a, b) { return a - b; });
+    g("ly-title").textContent = !ly.length ? "Data tahun lalu" : "Data tahun lalu (" + (years.length > 3 ? years[0] + "–" + years[years.length - 1] : years.join(", ")) + ")";
+    g("ly-clear").hidden = !ly.length;
+    g("ly-empty").hidden = !!ly.length;
+    g("ly-view-field").hidden = !ly.length;
+    ["ly-sum", "ly-sum-title", "ly-det", "ly-det-title"].forEach(function (id) { g(id).hidden = !ly.length; });
+    if (!ly.length) { g("ly-info").textContent = ""; return; }
+    var vs = g("ly-view"), ysig = years.join("|");
+    if (vs.getAttribute("data-sig") !== ysig) {
+      vs.innerHTML = '<option value="">Semua tahun</option>' + years.map(function (y) { return '<option value="' + y + '">' + y + "</option>"; }).join("");
+      vs.value = years.length > 1 ? "" : String(years[0]);
+      vs.setAttribute("data-sig", ysig);
+    }
+    var yv = vs.value, byYear = !yv;
+    var inYear = byYear ? ly : ly.filter(function (r) { return String(r.tahun) === yv; });
+    var fb = g("ly-fb"), fr = g("ly-fr");
+    var bs = BKPH.filter(function (b) { return ly.some(function (r) { return r.bkph === b; }); });
+    var bsig = bs.join("|");
+    if (fb.getAttribute("data-sig") !== bsig) {
+      fb.innerHTML = '<option value="">Semua BKPH</option>' + bs.map(function (b) { return "<option>" + b + "</option>"; }).join("");
+      fb.setAttribute("data-sig", bsig);
+    }
+    if (bs.indexOf(fb.value) < 0) fb.value = "";
+    var rs = [];
+    ly.forEach(function (r) { if (r.rph && !lyBadRph(r.bkph, r.rph) && (!lyIsBkphName(r.rph) || ["tumpang", "ngantang", "dampit"].indexOf(r.rph.toLowerCase()) >= 0) && (!fb.value || r.bkph === fb.value) && rs.indexOf(r.rph) < 0) rs.push(r.rph); });
+    rs.sort();
+    var rsig = fb.value + "#" + rs.join("|");
+    if (fr.getAttribute("data-sig") !== rsig) {
+      var keep = fr.value;
+      fr.innerHTML = '<option value="">Semua RPH</option>' + rs.map(function (x) { return "<option>" + lyEsc(x) + "</option>"; }).join("");
+      fr.value = rs.indexOf(keep) >= 0 ? keep : "";
+      fr.setAttribute("data-sig", rsig);
+    }
+    var pd = g("ly-pd"), ps = g("ly-ps");
+    if (!pd.options.length) {
+      var po = "";
+      BULAN.forEach(function (m, i) { [1, 2].forEach(function (q) { po += '<option value="' + ((i + 1) * 10 + q) + '">' + (q === 1 ? "I " : "II ") + m + "</option>"; }); });
+      pd.innerHTML = '<option value="">Awal</option>' + po;
+      ps.innerHTML = '<option value="">Akhir</option>' + po;
+    }
+    var k1 = pd.value ? +pd.value : 0, k2 = ps.value ? +ps.value : 999;
+    var list = inYear.filter(function (r) { return (!fb.value || r.bkph === fb.value) && (!fr.value || r.rph === fr.value) && (!r.bulan || (r.bulan * 10 + r.per >= k1 && r.bulan * 10 + r.per <= k2)); });
+    function ckOf(r) { return r.bulan * 10 + r.per; }
+    var seen = {}, cols = [];
+    list.forEach(function (r) {
+      if (!r.bulan) return;
+      var k = ckOf(r);
+      if (!seen[k]) { seen[k] = 1; cols.push({ k: k, label: (r.per === 1 ? "I " : "II ") + BULAN[r.bulan - 1] }); }
+    });
+    cols.sort(function (a, b) { return a.k - b.k; });
+    function build(groupKey, leadOf, leadHeads, sortFn, ids) {
+      var map = {}, order = [], colTot = {}, grand = 0, gR = 0, gK = 0;
+      list.forEach(function (r) {
+        var k = groupKey(r);
+        if (!map[k]) { map[k] = { lead: leadOf(r), sums: {}, total: 0, bi: BKPH.indexOf(r.bkph), rph: r.rph || "", th: r.tahun }; order.push(map[k]); }
+        map[k].rtt = (map[k].rtt || 0) + (r.rtt || 0); map[k].rkap = (map[k].rkap || 0) + (r.rkap || 0);
+        gR += r.rtt || 0; gK += r.rkap || 0;
+        if (!r.bulan) return;
+        var ck = ckOf(r);
+        map[k].sums[ck] = (map[k].sums[ck] || 0) + r.tpg;
+        map[k].total += r.tpg;
+        colTot[ck] = (colTot[ck] || 0) + r.tpg;
+        grand += r.tpg;
+      });
+      order.sort(sortFn);
+      function cell(v) { return "<td>" + (v ? nf.format(r2(v)) : "–") + "</td>"; }
+      g(ids[0]).innerHTML = "<tr>" + leadHeads.map(function (x) { return "<th>" + x + "</th>"; }).join("") + cols.map(function (c) { return "<th>" + c.label + "</th>"; }).join("") + "<th>Jumlah</th><th>RTT</th><th>RKAP</th></tr>";
+      g(ids[1]).innerHTML = order.map(function (o) {
+        return "<tr>" + o.lead.map(function (x) { return "<td>" + x + "</td>"; }).join("") + cols.map(function (c) { return cell(o.sums[c.k]); }).join("") + cell(o.total) + cell(o.rtt) + cell(o.rkap) + "</tr>";
+      }).join("");
+      g(ids[2]).innerHTML = "<tr>" + leadHeads.map(function (x, i) { return "<td>" + (i === 0 ? "Total" : "") + "</td>"; }).join("") + cols.map(function (c) { return cell(colTot[c.k]); }).join("") + cell(grand) + cell(gR) + cell(gK) + "</tr>";
+      return grand;
+    }
+    var grand = build(
+      function (r) { return r.bkph + "|" + (byYear ? r.tahun : ""); },
+      function (r) { return byYear ? [r.bkph, r.tahun] : [r.bkph]; },
+      byYear ? ["BKPH", "Tahun"] : ["BKPH"],
+      function (a, b) { return a.bi !== b.bi ? a.bi - b.bi : a.th - b.th; },
+      ["ly-sum-head", "ly-sum-rows", "ly-sum-foot"]
+    );
+    build(
+      function (r) { return r.bkph + "|" + (r.rph || "") + "|" + (byYear ? r.tahun : ""); },
+      function (r) { return byYear ? [r.bkph, lyEsc(r.rph || "–"), r.tahun] : [r.bkph, lyEsc(r.rph || "–")]; },
+      byYear ? ["BKPH", "RPH", "Tahun"] : ["BKPH", "RPH"],
+      function (a, b) { return a.bi !== b.bi ? a.bi - b.bi : a.rph !== b.rph ? (a.rph < b.rph ? -1 : 1) : a.th - b.th; },
+      ["ly-det-head", "ly-det-rows", "ly-det-foot"]
+    );
+    var tag = byYear ? " per periode, semua tahun" : " per periode tahun " + yv;
+    g("ly-sum-title").textContent = "Volume TPG per BKPH" + tag;
+    g("ly-det-title").textContent = "Rincian per RPH" + tag;
+    g("ly-info").textContent = (byYear ? "Semua tahun" : "Tahun " + yv) + ". Volume TPG dalam kg. " + list.length + " catatan, jumlah Volume TPG " + nf.format(r2(grand)) + " kg.";
+  }
+  function fromHash() {
+    var h = (location.hash || "").replace("#", "").toLowerCase();
+    if (h === "total") return "Total";
+    if (h === "tahun-lalu") return "Tahun Lalu";
+    if (h === "perbandingan") return "Perbandingan";
+    if (h === "peringkat") return "Peringkat";
+    for (var i = 0; i < BKPH.length; i++) if (BKPH[i].toLowerCase() === h) return BKPH[i];
+    return BKPH[0];
+  }
+  var nf = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  var $ = function (id) { return document.getElementById(id); };
+  var rows = [];
+
+  function today() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function r2(n) { return Math.round(n); }
+  var BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  function periode(s) {
+    var p = s.split("-"), d = parseInt(p[2], 10), m = parseInt(p[1], 10);
+    return (d <= 15 ? "I " : "II ") + BULAN[m - 1] + " " + p[0];
+  }
+  function calc(tpg, pgt) { var sel = r2(tpg - pgt); return { sel: sel, std: r2(pgt * 1.01), sel1: r2(tpg - pgt * 1.01) }; }
+  function fmtDate(s) { var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) { rows = JSON.parse(raw); rows = rows.filter(function (r) { return !r.contoh; }); rows.forEach(function (r) { r.tpg = Math.round(+r.tpg || 0); r.pgt = Math.round(+r.pgt || 0); }); return; } } catch (e) {}
+    var kept = [];
+    try {
+      var o = localStorage.getItem("getah-pinus-v1");
+      if (o) kept = JSON.parse(o).filter(function (r) { return !r.contoh; }).map(function (r) { r.bkph = BKPH[0]; return r; });
+    } catch (e) {}
+    rows = kept; /* tanpa data contoh: BKPH yang belum diisi tetap kosong atau nol */
+  }
+  function examples() {
+    var out = [], base = [[1250.5, "Mutu I", 1241.0], [980, "Mutu II", 965.4]], p = function (n) { return String(n).padStart(2, "0"); };
+    BKPH.forEach(function (b, bi) {
+      base.forEach(function (e, i) {
+        var x = new Date(Date.now() - (2 - i) * 86400000);
+        out.push({ id: "ex" + bi + i, bkph: b, rph: RPH[b] ? RPH[b][i] : "", tgl: x.getFullYear() + "-" + p(x.getMonth() + 1) + "-" + p(x.getDate()), perni: "PRN-" + String(138 + bi * 10 + i).padStart(4, "0"), tpg: r2(e[0] + bi * 37.5), mutu: e[1], pgt: r2(e[2] + bi * 37), contoh: true });
+      });
+    });
+    return out;
+  }
+  function renderTabs() {
+    $("tabs").innerHTML = BKPH.concat(["Total", "Tahun Lalu", "Perbandingan", "Peringkat"]).map(function (b) {
+      return '<a href="#' + b.toLowerCase().replace(" ", "-") + '"' + (b === cur ? ' aria-current="page"' : "") + ">" + b + "</a>";
+    }).join("");
+    $("h-rek").textContent = cur === "Total" ? "Total produksi semua BKPH" : "Rekap produksi BKPH " + cur + ($("f-rph").value ? " · RPH " + $("f-rph").value : "");
+  }
+  var FIDS = ["f-rph", "f-dari", "f-sampai", "f-kl"];
+  /* Tahun (f-th) bukan bagian FIDS: nilai awalnya tahun terbaru, bukan kosong */
+  /* Periode = bulan + I/II saja (tanpa tahun); tahun dipilih lewat filter Tahun. Nilai: "MM-p", mis. "01-1" */
+  function perKey(tgl) { var p = tgl.split("-"); return p[1] + "-" + (parseInt(p[2], 10) <= 15 ? "1" : "2"); }
+  function perLabel(key) { var p = key.split("-"); return (p[1] === "1" ? "I " : "II ") + BULAN[parseInt(p[0], 10) - 1]; }
+  function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+  function filtered(list) {
+    var lo = $("f-dari").value, hi = $("f-sampai").value, kl = $("f-kl").value;
+    var rp = $("f-rph").value, yr = $("f-th").value;
+    if (lo && hi && lo > hi) { var tmp = lo; lo = hi; hi = tmp; }
+    return list.filter(function (r) {
+      var c = calc(r.tpg, r.pgt);
+      if (rp && r.rph !== rp) return false;
+      if (yr && yr !== "all" && r.tgl.slice(0, 4) !== yr) return false;
+      if (lo || hi) { var k = perKey(r.tgl); if ((lo && k < lo) || (hi && k > hi)) return false; }
+      if (kl) { var kv = c.sel - c.sel1, s = kv > 0 ? "kurang" : kv < 0 ? "lebih" : "pas"; if (s !== kl) return false; }
+      return true;
+    });
+  }
+  function syncFilters() {
+    var list = [];
+    for (var m = 1; m <= 12; m++) { list.push((m < 10 ? "0" : "") + m + "-1"); list.push((m < 10 ? "0" : "") + m + "-2"); }
+    var sig = "bulan";
+    [["f-dari", "Awal tahun"], ["f-sampai", "Akhir tahun"]].forEach(function (x) {
+      var sel = $(x[0]);
+      if (sel.getAttribute("data-sig") === sig) return;
+      var prev = sel.value;
+      sel.innerHTML = '<option value="">' + x[1] + "</option>" + list.map(function (k) { return '<option value="' + k + '">' + perLabel(k) + "</option>"; }).join("");
+      sel.value = list.indexOf(prev) >= 0 ? prev : "";
+      sel.setAttribute("data-sig", sig);
+    });
+    var ys = {}, yr0 = {};
+    rows.forEach(function (r) { ys[r.tgl.slice(0, 4)] = 1; yr0[r.tgl.slice(0, 4)] = 1; });
+    ly.forEach(function (r) { ys[String(r.tahun)] = 1; });
+    var yl = Object.keys(ys).sort(), ysig = yl.join("|"), th = $("f-th");
+    var yr0l = Object.keys(yr0).sort(), newest = yr0l.length ? yr0l[yr0l.length - 1] : (yl.length ? yl[yl.length - 1] : "all");
+    if (th.getAttribute("data-sig") !== ysig) {
+      var pv = th.value, pnew = th.getAttribute("data-newest");
+      th.innerHTML = '<option value="all">Semua tahun</option>' + yl.map(function (y) { return "<option>" + y + "</option>"; }).join("");
+      /* tahun terbaru dari data input dipilih otomatis, termasuk saat muncul tahun yang lebih baru */
+      th.value = (pv && (pv === "all" || yl.indexOf(pv) >= 0) && !(pnew && newest > pnew)) ? pv : newest;
+      th.setAttribute("data-sig", ysig); th.setAttribute("data-newest", newest);
+    }
+    var rs = $("f-rph"), rl = RPH[cur];
+    if (cur === "Total") { var u = {}; BKPH.forEach(function (b) { (RPH[b] || []).forEach(function (x) { u[x] = 1; }); }); rl = Object.keys(u).sort(); }
+    $("rphpick").hidden = !rl;
+    var rsig = rl ? cur + "|" + rl.length : "";
+    if (rs.getAttribute("data-sig") !== rsig) {
+      var rprev = rs.value;
+      rs.innerHTML = rl ? '<option value="">Semua RPH</option>' + rl.map(function (x) { return "<option>" + x + "</option>"; }).join("") : "";
+      rs.value = rl && rl.indexOf(rprev) >= 0 ? rprev : "";
+      rs.setAttribute("data-sig", rsig);
+    }
+    var n = 0;
+    FIDS.forEach(function (id) { if ($(id).value !== "") n++; });
+    $("f-count").textContent = n ? " · " + n + " aktif" : "";
+  }
+  function sums() {
+    var fr = filtered(rows);
+    return BKPH.map(function (b) {
+      var t = { b: b, tpg: 0, pgt: 0, ly: 0, sel: 0, std: 0, sel1: 0 };
+      /* sama seperti halaman BKPH: dihitung per baris lalu dijumlahkan */
+      fr.forEach(function (r) {
+        if (r.bkph !== b || r.contoh) return;
+        var c = calc(r.tpg, r.pgt);
+        t.tpg += r.tpg; t.pgt += r.pgt; t.sel += c.sel; t.std += c.std; t.sel1 += c.sel1;
+      });
+      var l = lyVol(b);
+      if (l) { var cl = calc(l, 0); t.tpg += l; t.sel += cl.sel; t.std += cl.std; t.sel1 += cl.sel1; }
+      t.tpg = r2(t.tpg); t.pgt = r2(t.pgt); t.sel = r2(t.sel); t.std = r2(t.std); t.sel1 = r2(t.sel1);
+      return t;
+    });
+  }
+  function klText(v) { return v > 0 ? "Kurang " + nf.format(v) + " kg" : v < 0 ? "Lebih " + nf.format(-v) + " kg" : "Pas"; }
+  function klHtml(v) { return '<span class="pill ' + (v > 0 ? "bad" : "ok") + '">' + klText(v) + "</span>"; }
+  function klPlain(v) { return v > 0 ? "Kurang " + v : v < 0 ? "Lebih " + (-v) : "Pas"; }
+  function renderTotal() {
+    $("input-panel").hidden = true;
+    $("tbl").classList.add("tot");
+    $("thead").innerHTML = "<tr><th>BKPH</th><th>Volume TPG</th><th>Volume PGT</th><th>Selisih Volume</th><th>Selisih 1% Seharusnya</th><th>Selisih 1%</th><th>Kurang / Lebih</th></tr>";
+    var html = "", T = { tpg: 0, pgt: 0, ly: 0, sel: 0, std: 0, sel1: 0 };
+    sums().forEach(function (t) {
+      T.tpg += t.tpg; T.pgt += t.pgt; T.ly += t.ly; T.sel += t.sel; T.std += t.std; T.sel1 += t.sel1;
+      html += "<tr><td>" + t.b + "</td><td>" + nf.format(r2(t.tpg + t.ly)) + "</td><td>" + nf.format(t.pgt) + "</td><td>" + nf.format(t.sel) + "</td><td>" + nf.format(t.std) + "</td><td>" + nf.format(t.sel1) + "</td><td>" + klHtml(r2(t.sel - t.sel1)) + "</td></tr>";
+    });
+    $("rows").innerHTML = html;
+    $("f-info").textContent = "Menampilkan " + filtered(rows).length + " dari " + rows.length + " catatan di semua BKPH.";
+    var c = { sel: r2(T.sel), std: r2(T.std), sel1: r2(T.sel1) };
+    $("foot").innerHTML = "<tr><td>Total semua BKPH</td><td>" + nf.format(r2(T.tpg + T.ly)) + "</td><td>" + nf.format(r2(T.pgt)) + "</td><td>" + nf.format(c.sel) + "</td><td>" + nf.format(c.std) + "</td><td>" + nf.format(c.sel1) + "</td><td>" + klHtml(r2(c.sel - c.sel1)) + "</td></tr>";
+    $("clear-ex").hidden = !rows.some(function (r) { return r.contoh; });
+    renderTarget();
+    renderTabs();
+  }
+  var TKEY = "getah-pinus-target-v1", targets = {};
+  function tLoad() { try { var t = JSON.parse(localStorage.getItem(TKEY)); if (t && typeof t === "object") targets = t; } catch (e) {} }
+  function tSave() { try { localStorage.setItem(TKEY, JSON.stringify(targets)); } catch (e) {} }
+  function tYear() { return $("f-th").value || "all"; }
+  function tLatest() { return $("f-th").getAttribute("data-newest") || "all"; }
+  function tYearLabel(y) { return y === "all" ? "semua tahun" : "tahun " + y; }
+  /* Target disimpan per tahun. Target lama (tanpa tahun) dipakai untuk tahun terbaru. */
+  /* Target yang diketik sendiri di menu BKPH (0 bila belum ada) */
+  function tMan(b, k, yr) {
+    yr = yr || tYear();
+    var e = targets[yr + "|" + b];
+    if (!e && yr === tLatest()) e = targets[b];
+    var v = e && e[k];
+    return typeof v === "number" ? v : 0;
+  }
+  /* RTT atau RKAP dari kolom RTT/RKAP pada data tahun lalu (menu Tahun Lalu) */
+  function tRph() { return $("f-rph").value; }
+  function tLy(b, k, yr) {
+    yr = yr || tYear();
+    var s = 0, rp = tRph();
+    ly.forEach(function (r) { if (!r.bulan && r.bkph === b && (!rp || r.rph === rp) && (yr === "all" || String(r.tahun) === yr)) s += r[k] || 0; });
+    return r2(s);
+  }
+  /* Target yang dipakai: isian sendiri bila ada (hanya bila RPH tidak dipilih), jika tidak diambil dari data tahun lalu */
+  function tGet(b, k, yr) { var m = tRph() ? 0 : tMan(b, k, yr); return m > 0 ? m : tLy(b, k, yr); }
+  /* Realisasi mengikuti filter: Tahun, RPH, Periode dari/sampai, Kurang/Lebih. Data Tahun Lalu tidak punya PGT, jadi tidak ikut bila Kurang/Lebih dipilih. */
+  function lyVol(b) {
+    var y = tYear(), s = 0, rp = tRph(), lo = $("f-dari").value, hi = $("f-sampai").value;
+    if (lo && hi && lo > hi) { var tmp = lo; lo = hi; hi = tmp; }
+    if ($("f-kl").value) return 0;
+    ly.forEach(function (r) {
+      if (!r.bulan || r.bkph !== b || (rp && r.rph !== rp) || (y !== "all" && String(r.tahun) !== y)) return;
+      var k = String(r.bulan).padStart(2, "0") + "-" + (r.per || 1);
+      if ((lo && k < lo) || (hi && k > hi)) return;
+      s += r.tpg;
+    });
+    return r2(s);
+  }
+  function tReal(b) {
+    var s = 0;
+    filtered(rows).forEach(function (r) { if (r.bkph === b && !r.contoh) s += r.tpg; });
+    return r2(s + lyVol(b));
+  }
+  function tPct(real, tg) { return tg > 0 ? nf.format(r2(real / tg * 100)) + "%" : "–"; }
+  function tPill(real, tg) { return tg > 0 ? '<span class="pill ' + (real >= tg ? "ok" : "bad") + '">' + tPct(real, tg) + "</span>" : "–"; }
+  function renderTarget() {
+    var el = $("target");
+    if (cur === "Total") {
+      var h = '<h3>Target RTT dan RKAP ' + tYearLabel(tYear()) + '</h3><div class="scroll"><table class="tt"><thead><tr><th>BKPH</th><th>Target RTT (kg)</th><th>Target RKAP (kg)</th><th>Realisasi Volume TPG (kg)</th><th>% dari RTT</th><th>% dari RKAP</th></tr></thead><tbody>';
+      var T = { a: 0, b: 0, r: 0 };
+      BKPH.forEach(function (b) {
+        var a = tGet(b, "rtt"), k = tGet(b, "rkap"), r = tReal(b);
+        T.a += a; T.b += k; T.r += r;
+        h += "<tr><td>" + b + "</td><td>" + nf.format(a) + "</td><td>" + nf.format(k) + "</td><td>" + nf.format(r) + "</td><td>" + tPill(r, a) + "</td><td>" + tPill(r, k) + "</td></tr>";
+      });
+      h += "</tbody><tfoot><tr><td>Total semua BKPH</td><td>" + nf.format(r2(T.a)) + "</td><td>" + nf.format(r2(T.b)) + "</td><td>" + nf.format(r2(T.r)) + "</td><td>" + tPill(r2(T.r), T.a) + "</td><td>" + tPill(r2(T.r), T.b) + "</td></tr></tfoot></table></div>";
+      h += '<p class="note">RTT dan RKAP diambil dari kolom RTT dan RKAP pada data tahun lalu; isian di menu tiap BKPH, bila ada, dipakai sebagai pengganti. Realisasi adalah jumlah Volume TPG menurut Filter pencarian (Tahun, Periode dari/sampai, Kurang/Lebih; awalnya tahun terbaru dari data yang diinput), dari catatan di menu BKPH ditambah data Tahun Lalu. Target RTT dan RKAP mengikuti Tahun (dan RPH di menu BKPH).</p>';
+      el.innerHTML = h;
+      return;
+    }
+    var a = tMan(cur, "rtt"), k = tMan(cur, "rkap"), r = tReal(cur), ha = tLy(cur, "rtt"), hk = tLy(cur, "rkap");
+    var act = document.activeElement && document.activeElement.id;
+    el.innerHTML = '<h3>Target BKPH ' + cur + ' ' + tYearLabel(tYear()) + '</h3><div class="tgrid">' +
+      '<div class="field"><label for="t-rtt">Target RTT (kg)</label><input id="t-rtt" type="number" min="0" step="1" inputmode="numeric" value="' + (a || "") + '" placeholder="' + (ha ? nf.format(ha) + ' (dari data tahun lalu)' : "0") + '"></div>' +
+      '<div class="field"><label for="t-rkap">Target RKAP (kg)</label><input id="t-rkap" type="number" min="0" step="1" inputmode="numeric" value="' + (k || "") + '" placeholder="' + (hk ? nf.format(hk) + ' (dari data tahun lalu)' : "0") + '"></div></div>' +
+      '<p class="tcap" id="t-cap"></p>';
+    function cap() {
+      var a2 = tGet(cur, "rtt"), k2 = tGet(cur, "rkap");
+      $("t-cap").innerHTML = "Realisasi Volume TPG " + nf.format(r) + " kg · RTT " + tPill(r, a2) + " · RKAP " + tPill(r, k2);
+    }
+    cap();
+    ["rtt", "rkap"].forEach(function (key) {
+      $("t-" + key).addEventListener("input", function () {
+        var v = Math.round(parseFloat(this.value));
+        var tk = tYear() + "|" + cur;
+        if (!targets[tk]) targets[tk] = Object.assign({}, (tYear() === tLatest() && targets[cur]) || {});
+        targets[tk][key] = isNaN(v) || v < 0 ? 0 : v;
+        tSave(); cap();
+      });
+    });
+    if (act === "t-rtt" || act === "t-rkap") $(act).focus();
+  }
+  function save() { if (cloud) return; try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+
+  /* ---- Perbandingan YoY / MoM: volume TPG per bulan ---- */
+  function cmpData() {
+    var by = {}, has = {};
+    rows.forEach(function (r) {
+      if (r.contoh) return;
+      var y = +r.tgl.slice(0, 4);
+      (by[y] = by[y] || []).push({ bkph: r.bkph, rph: rphNorm(r.bkph, r.rph), bulan: +r.tgl.slice(5, 7), per: +r.tgl.slice(8, 10) <= 15 ? 1 : 2, tpg: r.tpg });
+      has[y] = 1;
+    });
+    ly.forEach(function (r) {
+      if (!r.bulan) return;
+      (by[r.tahun] = by[r.tahun] || []).push({ bkph: r.bkph, rph: rphNorm(r.bkph, r.rph), bulan: r.bulan, per: r.per || 1, tpg: r.tpg });
+    });
+    return by;
+  }
+  function cmpFill(sel, years, want, fallback) {
+    var sig = years.join("|");
+    if (sel.getAttribute("data-sig") !== sig) {
+      sel.innerHTML = years.map(function (y) { return "<option>" + y + "</option>"; }).join("");
+      sel.setAttribute("data-sig", sig);
+      sel.value = String(fallback);
+    }
+  }
+  function cmpPct(a, b) { return b > 0 ? (a >= b ? "+" : "") + nf.format(r2((a - b) / b * 100)) + "%" : "–"; }
+  function cmpPill(a, b) { return b > 0 ? '<span class="pill ' + (a >= b ? "ok" : "bad") + '">' + cmpPct(a, b) + "</span>" : "–"; }
+  function cmpDiff(a, b) { var d = r2(a - b); return (d > 0 ? "+" : "") + nf.format(d); }
+  function renderCmp() {
+    var by = cmpData();
+    var years = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+    var bsel = $("cmp-b"), mode = $("cmp-mode").value, t1 = $("cmp-th"), t2 = $("cmp-th2");
+    if (!bsel.options.length) bsel.innerHTML = '<option value="">Semua BKPH</option>' + BKPH.map(function (b) { return "<option>" + b + "</option>"; }).join("");
+    $("cmp-empty").hidden = !!years.length;
+    $("cmp-tbl").hidden = !years.length;
+    $("cmp-l1").textContent = mode === "yoy" ? "Tahun" : "Tahun (Januari sampai Desember)";
+    if (!years.length) { $("cmp-info").textContent = ""; return; }
+    var last = years[years.length - 1];
+    var opts = years.slice();
+    for (var yy = 2020; yy <= Math.max(2030, last); yy++) if (opts.indexOf(yy) < 0) opts.push(yy);
+    opts.sort(function (a, b) { return a - b; });
+    cmpFill(t1, opts, null, last);
+    cmpFill(t2, opts, null, last - 1);
+    var y1 = +t1.value, y2 = +t2.value, bk = bsel.value;
+    function vol(y, m) {
+      var s = 0;
+      (by[y] || []).forEach(function (r) { if (r.bulan === m && (!bk || r.bkph === bk)) s += r.tpg; });
+      return r2(s);
+    }
+    var head, body = "", foot = "", ta = 0, tb = 0, lbl = bk ? " BKPH " + bk : " semua BKPH";
+    if (mode === "yoy") {
+      head = "<tr><th>Bulan</th><th>Volume TPG " + y1 + " (kg)</th><th>Volume TPG " + y2 + " (kg)</th><th>Selisih (kg)</th><th>YoY (%)</th></tr>";
+      for (var m = 1; m <= 12; m++) {
+        var a = vol(y1, m), b = vol(y2, m); ta += a; tb += b;
+        body += "<tr><td>" + BULAN[m - 1] + "</td><td>" + nf.format(a) + "</td><td>" + nf.format(b) + "</td><td>" + cmpDiff(a, b) + "</td><td>" + cmpPill(a, b) + "</td></tr>";
+      }
+      foot = "<tr><td>Total</td><td>" + nf.format(r2(ta)) + "</td><td>" + nf.format(r2(tb)) + "</td><td>" + cmpDiff(ta, tb) + "</td><td>" + cmpPill(r2(ta), r2(tb)) + "</td></tr>";
+      $("cmp-title").textContent = "Perbandingan YoY " + y1 + " dengan " + y2;
+      $("cmp-info").textContent = "Volume TPG per bulan," + lbl + ". YoY = (" + y1 + " − " + y2 + ") ÷ " + y2 + ". Hijau berarti naik atau sama, oranye berarti turun.";
+    } else {
+      head = "<tr><th>Bulan</th><th>Volume TPG " + y1 + " (kg)</th><th>Bulan sebelumnya (kg)</th><th>Selisih (kg)</th><th>MoM (%)</th><th>Volume TPG " + y2 + " (kg)</th><th>YoY vs " + y2 + " (%)</th></tr>";
+      for (var n = 1; n <= 12; n++) {
+        var c = vol(y1, n), pv = n === 1 ? vol(y1 - 1, 12) : vol(y1, n - 1), o = vol(y2, n);
+        ta += c; tb += o;
+        var prevName = n === 1 ? "Desember " + (y1 - 1) : BULAN[n - 2];
+        body += "<tr><td>" + BULAN[n - 1] + '</td><td>' + nf.format(c) + "</td><td>" + nf.format(pv) + " <span class=\"sub2\">" + prevName + "</span></td><td>" + cmpDiff(c, pv) + "</td><td>" + cmpPill(c, pv) + "</td><td>" + nf.format(o) + "</td><td>" + cmpPill(c, o) + "</td></tr>";
+      }
+      foot = "<tr><td>Total</td><td>" + nf.format(r2(ta)) + "</td><td></td><td></td><td></td><td>" + nf.format(r2(tb)) + "</td><td>" + cmpPill(r2(ta), r2(tb)) + "</td></tr>";
+      $("cmp-title").textContent = "Perbandingan MoM " + y1 + " (dengan tahun " + y2 + ")";
+      $("cmp-info").textContent = "Volume TPG per bulan," + lbl + ". MoM = (bulan ini − bulan sebelumnya) ÷ bulan sebelumnya. Januari dibandingkan dengan Desember tahun sebelumnya bila datanya ada. Dua kolom terakhir membandingkan bulan yang sama dengan tahun " + y2 + ". Hijau berarti naik atau sama, oranye berarti turun.";
+    }
+    $("cmp-head").innerHTML = head; $("cmp-rows").innerHTML = body; $("cmp-foot").innerHTML = foot;
+  }
+
+  /* ---- Peringkat BKPH dan RPH menurut Volume TPG ---- */
+  function renderRank() {
+    var by = cmpData();
+    var years = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+    var th = $("rk-th"), th2 = $("rk-th2"), pd = $("rk-pd"), ps = $("rk-ps");
+    $("rk-empty").hidden = !!years.length;
+    ["rk-t1", "rk-t2", "rk-h1", "rk-h2"].forEach(function (id) { $(id).hidden = !years.length; });
+    if (!years.length) { $("rk-info").textContent = ""; return; }
+    var lastY = years[years.length - 1], opts = years.slice();
+    for (var yy = 2020; yy <= Math.max(2030, lastY); yy++) if (opts.indexOf(yy) < 0) opts.push(yy);
+    opts.sort(function (a, b) { return a - b; });
+    cmpFill(th, opts, null, lastY);
+    cmpFill(th2, opts, null, lastY - 1);
+    if (!pd.options.length) {
+      var po = "";
+      BULAN.forEach(function (m, i) { [1, 2].forEach(function (q) { po += '<option value="' + ((i + 1) * 10 + q) + '">' + (q === 1 ? "I " : "II ") + m + "</option>"; }); });
+      pd.innerHTML = '<option value="">Awal</option>' + po;
+      ps.innerHTML = '<option value="">Akhir</option>' + po;
+    }
+    var k1 = pd.value ? +pd.value : 0, k2 = ps.value ? +ps.value : 999, y = +th.value, y2 = +th2.value, asc = $("rk-ord").value === "asc";
+    var A = {}, B = {}, tot = 0;
+    (by[y] || []).forEach(function (r) {
+      var k = r.bulan * 10 + r.per;
+      if (k < k1 || k > k2) return;
+      A[r.bkph] = (A[r.bkph] || 0) + r.tpg;
+      tot += r.tpg;
+      if (r.rph) { var kk = r.bkph + "|" + r.rph; B[kk] = (B[kk] || { bkph: r.bkph, rph: r.rph, v: 0 }); B[kk].v += r.tpg; }
+    });
+    var P = {}, PB = {};
+    (by[y2] || []).forEach(function (r) {
+      var k = r.bulan * 10 + r.per;
+      if (k < k1 || k > k2) return;
+      P[r.bkph] = (P[r.bkph] || 0) + r.tpg;
+      if (r.rph) PB[r.bkph + "|" + r.rph] = (PB[r.bkph + "|" + r.rph] || 0) + r.tpg;
+    });
+    function prevOf(x) { return r2(x.r !== undefined ? (PB[x.b + "|" + x.r] || 0) : (P[x.b] || 0)); }
+    var RK = {}, RB = {}, hasLy = false;
+    ly.forEach(function (r) {
+      if (r.tahun !== y || !r.rkap) return;
+      hasLy = true;
+      RB[r.bkph] = (RB[r.bkph] || 0) + r.rkap;
+      var kk = r.bkph + "|" + rphNorm(r.bkph, r.rph); RK[kk] = (RK[kk] || 0) + r.rkap;
+    });
+    function rkapOf(x) {
+      if (x.r !== undefined) return r2(RK[x.b + "|" + x.r] || 0);
+      return r2(hasLy ? (RB[x.b] || 0) : tGet(x.b, "rkap", String(y)));
+    }
+    var L1 = BKPH.map(function (b) { return { b: b, v: r2(A[b] || 0) }; });
+    /* Semua RPH dari daftar ditampilkan (volume 0 bila belum ada data), ditambah RPH lain yang ada di data */
+    BKPH.forEach(function (bk) { (RPH[bk] || []).forEach(function (rp) { var kk = bk + "|" + rp; if (!B[kk]) B[kk] = { bkph: bk, rph: rp, v: 0 }; }); });
+    var L2 = Object.keys(B).map(function (k) { return { b: B[k].bkph, r: B[k].rph, v: r2(B[k].v) }; });
+    var by2 = $("rk-by").value;
+    function keyOf(x) {
+      if (by2 === "p") { var k = rkapOf(x); return k > 0 ? x.v / k : null; }
+      if (by2 === "y") { var q = prevOf(x); return q > 0 ? (x.v - q) / q : null; }
+      if (by2 === "k") { var w = rkapOf(x); return w > 0 ? w : null; }
+      return x.v;
+    }
+    function sortL(L) {
+      L.forEach(function (x) { x.key = keyOf(x); });
+      L.sort(function (a, b) {
+        if (a.key === null && b.key === null) return 0;
+        if (a.key === null) return 1;
+        if (b.key === null) return -1;
+        return asc ? a.key - b.key : b.key - a.key;
+      });
+    }
+    function table(L, head, rowFn, hd, bd, ft) {
+      sortL(L);
+      var sum = 0, sumK = 0, sumP = 0; L.forEach(function (x) { sum += x.v; sumK += rkapOf(x); sumP += prevOf(x); });
+      var html = "", rank = 0, prev = undefined;
+      L.forEach(function (x, i) {
+        if (prev === undefined || x.key !== prev) rank = i + 1;
+        prev = x.key;
+        html += "<tr><td>" + (x.key === null ? "–" : rank) + "</td>" + rowFn(x) + "<td>" + nf.format(x.v) + "</td><td>" + (rkapOf(x) ? nf.format(rkapOf(x)) : "–") + "</td><td>" + tPill(x.v, rkapOf(x)) + "</td><td>" + nf.format(prevOf(x)) + "</td><td>" + cmpPill(x.v, prevOf(x)) + "</td></tr>";
+      });
+      $(hd).innerHTML = head;
+      $(bd).innerHTML = html || '<tr><td colspan="9" class="empty">Tidak ada data.</td></tr>';
+      $(ft).innerHTML = L.length ? "<tr><td>Total</td>" + rowFn(null) + "<td>" + nf.format(r2(sum)) + "</td><td>" + (sumK ? nf.format(r2(sumK)) : "–") + "</td><td>" + tPill(r2(sum), r2(sumK)) + "</td><td>" + nf.format(r2(sumP)) + "</td><td>" + cmpPill(r2(sum), r2(sumP)) + "</td></tr>" : "";
+    }
+    table(L1, "<tr><th>Peringkat</th><th>BKPH</th><th>Volume TPG (kg)</th><th>RKAP (kg)</th><th>Prosentase terhadap RKAP</th><th>Volume TPG " + y2 + " (kg)</th><th>YoY vs " + y2 + " (%)</th></tr>",
+      function (x) { return "<td>" + (x ? x.b : "") + "</td>"; }, "rk-hd1", "rk-b1", "rk-f1");
+    table(L2, "<tr><th>Peringkat</th><th>BKPH</th><th>RPH</th><th>Volume TPG (kg)</th><th>RKAP (kg)</th><th>Prosentase terhadap RKAP</th><th>Volume TPG " + y2 + " (kg)</th><th>YoY vs " + y2 + " (%)</th></tr>",
+      function (x) { return x ? "<td>" + x.b + "</td><td>" + esc(x.r) + "</td>" : "<td></td><td></td>"; }, "rk-hd2", "rk-b2", "rk-f2");
+    $("rk-title").textContent = "Peringkat BKPH dan RPH " + y + " (YoY dengan " + y2 + ")";
+    $("rk-info").textContent = "Menurut " + ({ v: "Volume TPG", p: "Prosentase terhadap RKAP", y: "YoY", k: "RKAP" }[by2]) + ", " + (asc ? "terendah ke tertinggi" : "tertinggi ke terendah") + ". RKAP diambil dari kolom RKAP pada data tahun lalu; untuk tahun tanpa data itu, RKAP BKPH diambil dari target yang diisi di menu BKPH, dan RKAP RPH dikosongkan. Prosentase = Volume TPG ÷ RKAP × 100, hijau bila mencapai RKAP dan oranye bila belum. YoY = (" + y + " − " + y2 + ") ÷ " + y2 + " pada rentang periode yang sama. Nilai yang sama diberi peringkat yang sama, dan yang tidak punya nilai (tanpa RKAP atau tanpa data tahun pembanding) ditaruh di bawah tanpa peringkat.";
+  }
+
+  /* ---- Cetak peringkat: tata letak cetak ada di CSS @media print; salin ke Excel lewat tombol ---- */
+  function rkTsv(id) {
+    var out = [];
+    $(id).querySelectorAll("tr").forEach(function (tr) {
+      out.push(Array.prototype.map.call(tr.children, function (c) { return c.textContent.replace(/\s+/g, " ").trim(); }).join("\t"));
+    });
+    return out.join("\n");
+  }
+  $("rk-print").addEventListener("click", function () {
+    var m = $("rk-note");
+    try { window.print(); } catch (err) {}
+    m.textContent = "Jika dialog cetak tidak muncul, tekan Ctrl+P atau Cmd+P pada halaman ini, atau salin peringkat ke Excel.";
+    m.style.fontWeight = "600";
+  });
+  $("rk-copy").addEventListener("click", function () {
+    var btn = $("rk-copy");
+    var text = $("rk-title").textContent + "\n\nPeringkat BKPH\n" + rkTsv("rk-t1") + "\n\nPeringkat RPH\n" + rkTsv("rk-t2");
+    function done(t) { btn.textContent = t; setTimeout(function () { btn.textContent = "Salin peringkat untuk Excel"; }, 1800); }
+    try { navigator.clipboard.writeText(text).then(function () { done("Tersalin"); }, function () { done("Gagal menyalin"); }); }
+    catch (err) { done("Gagal menyalin"); }
+  });
+
+  function render() {
+    var onLY = cur === "Tahun Lalu", onC = cur === "Perbandingan", onR = cur === "Peringkat";
+    $("ly-panel").hidden = !onLY;
+    $("cmp-panel").hidden = !onC;
+    $("rk-panel").hidden = !onR;
+    $("rekap-panel").hidden = onLY || onC || onR;
+    if (onR) { $("input-panel").hidden = true; renderRank(); renderTabs(); return; }
+    if (onC) { $("input-panel").hidden = true; renderCmp(); renderTabs(); return; }
+    if (onLY) { $("input-panel").hidden = true; renderLY(); renderTabs(); return; }
+    syncFilters();
+    if (cur === "Total") { renderTotal(); return; }
+    $("input-panel").hidden = false;
+    fillRph();
+    $("tbl").classList.remove("tot");
+    $("thead").innerHTML = HEAD;
+    var all = rows.filter(function (r) { return r.bkph === cur; });
+    var view = filtered(all);
+    $("f-info").textContent = "Menampilkan " + view.length + " dari " + all.length + " catatan.";
+    var sorted = view.slice().sort(function (a, b) { return a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : 0; });
+    var tb = $("rows"), tt = { tpg: 0, pgt: 0, sel: 0, std: 0, sel1: 0 }, html = "";
+    sorted.forEach(function (r) {
+      var c = calc(r.tpg, r.pgt);
+      tt.tpg += r.tpg; tt.pgt += r.pgt; tt.sel += c.sel; tt.std += c.std; tt.sel1 += c.sel1;
+      html += "<tr><td>" + fmtDate(r.tgl) + (r.contoh ? '<span class="tag">contoh</span>' : "") + "</td><td>" + periode(r.tgl) + "</td><td>" + esc(r.rph || "–") + "</td><td>" + esc(r.perni) + "</td><td>" + nf.format(r.tpg) + "</td><td>" + esc(r.mutu) + "</td><td>" + nf.format(r.pgt) + "</td><td>" + nf.format(c.sel) + "</td><td>" + nf.format(c.std) + "</td><td>" + nf.format(c.sel1) +
+        "</td><td>" + klHtml(r2(c.sel - c.sel1)) + '</td><td class="act"><button class="ghost small" data-del="' + r.id + '" type="button" aria-label="Hapus baris ' + esc(r.perni) + '">Hapus</button></td></tr>';
+    });
+    if (!view.length) html = '<tr><td colspan="12" class="empty">' + (all.length ? "Tidak ada catatan yang cocok dengan filter." : "Belum ada data untuk BKPH " + cur + ". Isi formulir di atas untuk mencatat produksi pertama.") + "</td></tr>";
+    tb.innerHTML = html;
+    $("foot").innerHTML = view.length ?"<tr><td>Total</td><td></td><td></td><td></td><td>" + nf.format(r2(tt.tpg)) + "</td><td></td><td>" + nf.format(r2(tt.pgt)) + "</td><td>" + nf.format(r2(tt.sel)) + "</td><td>" + nf.format(r2(tt.std)) + "</td><td>" + nf.format(r2(tt.sel1)) + "</td><td>" + klHtml(r2(tt.sel - tt.sel1)) + "</td><td></td></tr>" : "";
+    $("clear-ex").hidden = !rows.some(function (r) { return r.contoh; });
+    renderTarget();
+    renderTabs();
+  }
+
+  function preview() {
+    $("pv-per").textContent = $("tgl").value ? periode($("tgl").value) : "–";
+    var a = Math.round(parseFloat($("tpg").value)), b = Math.round(parseFloat($("pgt").value));
+    if (isNaN(a) || isNaN(b)) { $("pv-sel").textContent = "–"; $("pv-std").textContent = "–"; $("pv-sel1").textContent = "–"; $("pv-kl").textContent = "–"; return; }
+    var c = calc(a, b);
+    $("pv-sel").textContent = nf.format(c.sel) + " kg";
+    $("pv-std").textContent = nf.format(c.std) + " kg";
+    $("pv-sel1").textContent = nf.format(c.sel1) + " kg";
+    $("pv-kl").textContent = klText(c.sel - c.sel1);
+  }
+
+  $("tpg").addEventListener("input", preview);
+  $("pgt").addEventListener("input", preview);
+  $("tgl").addEventListener("input", preview);
+  $("tgl").addEventListener("change", preview);
+
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var tpg = Math.round(parseFloat($("tpg").value)), pgt = Math.round(parseFloat($("pgt").value)), perni = $("perni").value.trim();
+    if (!$("tgl").value || !perni || isNaN(tpg) || isNaN(pgt)) { $("msg").textContent = "Lengkapi tanggal, nomor perni, dan kedua volume."; return; }
+    rows = rows.filter(function (r) { return !r.contoh; }); /* data contoh dihapus begitu data asli dimasukkan */
+    rows.push({ id: newId(), bkph: cur, rph: RPH[cur] ? $("rph").value : "", tgl: $("tgl").value, perni: perni, tpg: tpg, mutu: $("mutu").value, pgt: pgt });
+    save(); sbAdd(rows[rows.length - 1]); render();
+    $("msg").textContent = "";
+    $("perni").value = ""; $("tpg").value = ""; $("pgt").value = ""; delete drafts[cur]; preview();
+    $("perni").focus();
+  });
+
+  $("rows").addEventListener("click", function (e) {
+    var id = e.target && e.target.getAttribute && e.target.getAttribute("data-del");
+    if (!id) return;
+    rows = rows.filter(function (r) { return r.id !== id; });
+    save(); sbDel(id); render();
+  });
+
+  $("clear-ex").addEventListener("click", function () {
+    rows = rows.filter(function (r) { return !r.contoh; });
+    save(); render();
+  });
+
+  $("copy").addEventListener("click", function () {
+    var lines = ["Tanggal\tPeriode\tRPH\tNomor Perni\tVolume TPG\tMutu\tVolume PGT\tSelisih Volume\tSelisih 1% Seharusnya\tSelisih 1%\tKurang/Lebih"];
+    filtered(rows.filter(function (r) { return r.bkph === cur; })).sort(function (a, b) { return a.tgl < b.tgl ? -1 : 1; }).forEach(function (r) {
+      var c = calc(r.tpg, r.pgt);
+      lines.push([fmtDate(r.tgl), periode(r.tgl), r.rph || "", r.perni, r.tpg, r.mutu, r.pgt, c.sel, c.std, c.sel1, klPlain(c.sel - c.sel1)].join("\t"));
+    });
+    if (cur === "Total") {
+      lines = ["BKPH\tVolume TPG\tVolume PGT\tSelisih Volume\tSelisih 1% Seharusnya\tSelisih 1%\tKurang/Lebih"];
+      sums().forEach(function (t) { lines.push([t.b, r2(t.tpg + t.ly), t.pgt, t.sel, t.std, t.sel1, klPlain(r2(t.sel - t.sel1))].join("\t")); });
+    }
+    var text = lines.join("\n"), btn = $("copy");
+    function done(t) { btn.textContent = t; setTimeout(function () { btn.textContent = "Salin untuk Excel"; }, 1800); }
+    try { navigator.clipboard.writeText(text).then(function () { done("Tersalin"); }, function () { done("Gagal menyalin"); }); }
+    catch (err) { done("Gagal menyalin"); }
+  });
+
+  $("tgl").value = today();
+  FIDS.forEach(function (id) {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  $("f-th").addEventListener("change", render);
+  $("f-reset").addEventListener("click", function () {
+    FIDS.forEach(function (id) { $(id).value = ""; });
+    $("f-th").value = tLatest();
+    render();
+  });
+  $("ly-file").addEventListener("change", function () {
+    var inp = this, f = inp.files && inp.files[0];
+    if (!f) return;
+    var isX = /\.xlsx?$/i.test(f.name), rd = new FileReader();
+    rd.onerror = function () { lyMsg("Berkas tidak bisa dibaca.", false); inp.value = ""; };
+    rd.onload = function () {
+      try { lyImport(isX ? readXlsx(rd.result) : [{ name: "", table: parseCsv(String(rd.result)) }], f.name); }
+      catch (err) { lyMsg(err.message || "Berkas tidak bisa diproses.", false); }
+      inp.value = "";
+      render();
+    };
+    if (isX) rd.readAsArrayBuffer(f); else rd.readAsText(f);
+  });
+  ["cmp-mode", "cmp-th", "cmp-th2", "cmp-b", "rk-th", "rk-th2", "rk-by", "rk-pd", "rk-ps", "rk-ord"].forEach(function (id) { $(id).addEventListener("change", render); });
+  $("ly-clear").addEventListener("click", function () {
+    ly = []; lySave(); sbSyncLy(); lyMsg("Data tahun lalu dihapus.", true); render();
+  });
+  ["ly-view", "ly-fb", "ly-fr", "ly-pd", "ly-ps"].forEach(function (id) { $(id).addEventListener("change", render); });
+  lyLoad();
+  tLoad();
+
+  /* ---- Supabase: simpan dan baca data di cloud setelah masuk. Tanpa masuk, data tetap di browser. ---- */
+  var SB_URL = "https://odjjykvfzlwvhmtzahyf.supabase.co", SB_KEY = "sb_publishable_BZxpkwy6SJgTh4EUUGCFdw_ntTcJ_Cs";
+  var SBS = "getah-pinus-sb-session", sess = null, cloud = false, sbQ = Promise.resolve();
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+  }
+  function sbStat(text, kind) {
+    var el = $("cloud-st");
+    el.textContent = text;
+    el.className = "pill" + (kind ? " " + kind : "");
+  }
+  function sbSess() { try { var s = JSON.parse(localStorage.getItem(SBS)); if (s && s.refresh_token) sess = s; } catch (e) {} }
+  function sbKeep() { try { if (sess) localStorage.setItem(SBS, JSON.stringify(sess)); else localStorage.removeItem(SBS); } catch (e) {} }
+  function sbAuth(grant, body) {
+    return fetch(SB_URL + "/auth/v1/token?grant_type=" + grant, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Gagal masuk."); return j; }); })
+      .then(function (j) {
+        sess = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || (sess && sess.email) || "" };
+        sbKeep();
+      });
+  }
+  function sbToken() {
+    if (!sess) return Promise.reject(new Error("Belum masuk."));
+    if (Date.now() < sess.expires_at - 60000) return Promise.resolve(sess.access_token);
+    return sbAuth("refresh_token", { refresh_token: sess.refresh_token }).then(function () { return sess.access_token; });
+  }
+  function sbReq(method, path, body, prefer) {
+    return sbToken().then(function (t) {
+      var h = { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" };
+      if (prefer) h.Prefer = prefer;
+      return fetch(SB_URL + "/rest/v1/" + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined });
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (x) { var m = x; try { m = JSON.parse(x).message || x; } catch (e) {} throw new Error(r.status + " " + m); });
+      return method === "GET" ? r.json() : null;
+    });
+  }
+  function sbAll(table, order) {
+    var out = [];
+    function page(off) {
+      return sbReq("GET", table + "?select=*" + (order ? "&order=" + order : "") + "&limit=1000&offset=" + off).then(function (a) {
+        out = out.concat(a);
+        return a.length === 1000 ? page(off + 1000) : out;
+      });
+    }
+    return page(0);
+  }
+  /* up = kolom kunci (mis. "bkph,rph,tahun,bulan,per"): baris dengan kunci sama diperbarui, yang baru ditambahkan */
+  function sbBatch(table, list, up) {
+    var p = Promise.resolve();
+    for (var i = 0; i < list.length; i += 500) (function (chunk) {
+      p = p.then(function () { return sbReq("POST", table + (up ? "?on_conflict=" + up : ""), chunk, "return=minimal" + (up ? ",resolution=merge-duplicates" : "")); });
+    })(list.slice(i, i + 500));
+    return p;
+  }
+  function sbRun(label, fn) {
+    if (!cloud) return;
+    sbQ = sbQ.then(function () { sbStat("Menyimpan…", ""); return fn(); }).then(function () { sbStat("Supabase: " + (sess && sess.email || "tersambung"), "ok"); }, function (err) { var em = String(err && err.message || err); sbStat("Gagal " + label + ": " + em.slice(0, 90), "bad"); $("cloud-st").title = em; });
+  }
+  function sbRowOut(r) { return { id: r.id, bkph: r.bkph, rph: r.rph || "", tgl: r.tgl, perni: r.perni || "", tpg: r.tpg, mutu: r.mutu || "", pgt: r.pgt }; }
+  function sbAdd(r) { sbRun("menyimpan catatan", function () { return sbReq("POST", "produksi_getah", sbRowOut(r), "return=minimal"); }); }
+  function sbDel(id) { if (UUID.test(id)) sbRun("menghapus catatan", function () { return sbReq("DELETE", "produksi_getah?id=eq." + id); }); }
+  function sbLyRows(list) {
+    var a = [], t = [];
+    /* baris dengan kunci sama (mis. akibat penyeragaman nama RPH) dijumlahkan dulu agar tidak bentrok */
+    lyAgg(list || ly).forEach(function (r) {
+      if (r.bulan) a.push({ bkph: r.bkph, rph: r.rph || "", tahun: r.tahun, bulan: r.bulan, per: r.per, tpg: r.tpg });
+      else if (r.rtt || r.rkap) t.push({ bkph: r.bkph, rph: r.rph || "", tahun: r.tahun, rtt: r.rtt || 0, rkap: r.rkap || 0 });
+    });
+    return { a: a, t: t };
+  }
+  /* Dengan daftar: tambah atau perbarui di Supabase. Tanpa daftar: ganti seluruhnya (dipakai saat data dihapus atau dikirim pertama kali) */
+  function sbSyncLy(list) {
+    sbRun("menyimpan data tahun lalu", function () {
+      var x = sbLyRows(list);
+      function replaceAll() {
+        var y = sbLyRows();
+        return sbReq("DELETE", "data_tahun_lalu?id=not.is.null").then(function () { return sbReq("DELETE", "target_tahun_lalu?id=not.is.null"); })
+          .then(function () { return sbBatch("data_tahun_lalu", y.a); }).then(function () { return sbBatch("target_tahun_lalu", y.t); });
+      }
+      if (list) return sbBatch("data_tahun_lalu", x.a, "bkph,rph,tahun,bulan,per").then(function () { return sbBatch("target_tahun_lalu", x.t, "bkph,rph,tahun"); })
+        /* Kunci unik belum ada di Supabase (skrip SQL terbaru belum dijalankan): simpan dengan cara mengganti seluruh isi tabel dari data di aplikasi */
+        .catch(function (e) { if (/42P10|no unique or exclusion|ON CONFLICT/i.test(String(e && e.message))) return replaceAll(); throw e; });
+      return replaceAll();
+    });
+  }
+  function sbPull() {
+    sbStat("Memuat…", "");
+    var localRows = rows.filter(function (r) { return !r.contoh; }), localLy = ly.slice();
+    return Promise.all([sbAll("produksi_getah", "tgl.asc"), sbAll("data_tahun_lalu"), sbAll("target_tahun_lalu")]).then(function (res) {
+      var a = res[0], b = res[1], c = res[2];
+      cloud = true;
+      if (!a.length && localRows.length) {
+        /* Supabase masih kosong: kirim data yang ada di browser ini */
+        rows = localRows.map(function (r) { r = sbRowOut(r); r.id = newId(); return r; });
+        sbRun("mengirim data lokal", function () { return sbBatch("produksi_getah", rows.map(sbRowOut)); });
+      } else {
+        rows = a.map(function (r) { return { id: r.id, bkph: r.bkph, rph: r.rph || "", tgl: r.tgl, perni: r.perni || "", tpg: Math.round(+r.tpg), mutu: r.mutu || "", pgt: Math.round(+r.pgt) }; });
+      }
+      if (!b.length && !c.length && localLy.length) { ly = localLy; sbSyncLy(); }
+      else {
+        ly = b.map(function (r) { return { bkph: r.bkph, rph: rphNorm(r.bkph, r.rph), tahun: +r.tahun, bulan: +r.bulan, per: +r.per, tpg: +r.tpg }; })
+          .concat(c.map(function (r) { return { bkph: r.bkph, rph: rphNorm(r.bkph, r.rph), tahun: +r.tahun, bulan: 0, per: 0, tpg: 0, rtt: +r.rtt || 0, rkap: +r.rkap || 0 }; }));
+      }
+      $("cloud-btn").textContent = "Keluar";
+      sbStat("Supabase: " + (sess && sess.email || "tersambung"), "ok");
+      render();
+    });
+  }
+  function sbOut() {
+    sess = null; sbKeep(); cloud = false;
+    $("cloud-btn").textContent = "Masuk ke Supabase";
+    sbStat("Mode lokal", "");
+    rows = []; ly = []; load(); lyLoad(); render();
+  }
+  function sbInit() {
+    $("cloud-btn").addEventListener("click", function () {
+      if (cloud) { sbOut(); return; }
+      $("login-panel").hidden = false;
+      $("lg-email").focus();
+    });
+    $("lg-cancel").addEventListener("click", function () { $("login-panel").hidden = true; });
+    $("login-f").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var m = $("lg-msg"), btn = $("lg-go");
+      m.textContent = ""; btn.disabled = true;
+      sbAuth("password", { email: $("lg-email").value.trim(), password: $("lg-pass").value })
+        .then(sbPull)
+        .then(function () { $("login-panel").hidden = true; $("lg-pass").value = ""; })
+        .catch(function (err) { var em = String(err && err.message || ""); m.textContent = (!em || /failed to fetch|networkerror|load failed/i.test(em)) ? "Tidak bisa tersambung ke Supabase. Periksa internet, dan buka aplikasi lewat alamat web (GitHub Pages), bukan dari pratinjau berkas atau artifact." : em; sess = null; sbKeep(); })
+        .then(function () { btn.disabled = false; });
+    });
+    sbSess();
+    /* Perangkat baru atau belum masuk: formulir masuk langsung ditampilkan agar data Supabase bisa dimuat */
+    function showLogin() { $("login-panel").hidden = false; }
+    if (sess) sbToken().then(sbPull).catch(function () { sbStat("Mode lokal (belum tersambung)", ""); showLogin(); });
+    else showLogin();
+  }
+  sbInit();
+  /* Isian formulir disimpan per BKPH: yang diketik di satu BKPH tidak terbawa ke BKPH lain */
+  var drafts = {};
+  function draftSave(b) {
+    if (BKPH.indexOf(b) < 0) return;
+    drafts[b] = { tgl: $("tgl").value, perni: $("perni").value, tpg: $("tpg").value, pgt: $("pgt").value, mutu: $("mutu").value, rph: $("rph").value };
+  }
+  function draftLoad(b) {
+    if (BKPH.indexOf(b) < 0) return;
+    var d = drafts[b] || { tgl: today(), perni: "", tpg: "", pgt: "", mutu: $("mutu").options[0].value, rph: "" };
+    $("tgl").value = d.tgl || today(); $("perni").value = d.perni; $("tpg").value = d.tpg; $("pgt").value = d.pgt; $("mutu").value = d.mutu;
+    if (d.rph) $("rph").value = d.rph; else if ($("rph").options.length) $("rph").selectedIndex = 0;
+    preview();
+  }
+  window.addEventListener("hashchange", function () { draftSave(cur); cur = fromHash(); render(); draftLoad(cur); });
+  cur = fromHash();
+  load(); render(); preview();
+})();
+</script>
+</body>
+</html>
